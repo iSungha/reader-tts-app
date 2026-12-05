@@ -70,6 +70,7 @@ const ReaderParagraph = forwardRef<HTMLParagraphElement, Props>(
             return (
               <span
                 key={`${paragraph.id}-line-${index}`}
+                data-render-unit-index={index}
                 ref={(element) => registerSentenceRef?.(index, element)}
                 style={{
                   display: "block",
@@ -94,6 +95,7 @@ const ReaderParagraph = forwardRef<HTMLParagraphElement, Props>(
           return (
             <span
               key={`${paragraph.id}-sentence-${index}`}
+              data-render-unit-index={index}
               ref={(element) => registerSentenceRef?.(index, element)}
               style={{
                 backgroundColor: isActiveUnit

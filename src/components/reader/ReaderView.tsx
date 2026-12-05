@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { LocateFixed } from "lucide-react";
 import ReaderParagraph from "./ReaderParagraph";
 import type { Paragraph } from "../../types/reader";
@@ -19,6 +19,18 @@ export default function ReaderView({ paragraphs, currentParagraphIndex, currentS
   const callback = useRef(onReadingIndexChange);
   useEffect(() => { callback.current = onReadingIndexChange; }, [onReadingIndexChange]);
   const end = Math.min(paragraphs.length, start + WINDOW_SIZE);
+  const scrollToCurrentSpeech = useCallback(() => {
+    if (currentParagraphIndex === null) return;
+    const paragraph = document.getElementById(`paragraph-${currentParagraphIndex}`);
+    const activeUnit = currentSentenceIndex === null
+      ? null
+      : paragraph?.querySelector<HTMLElement>(`[data-render-unit-index="${currentSentenceIndex}"]`);
+    const target = activeUnit ?? paragraph;
+    if (!target) return;
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.scrollIntoView({ block: "center", behavior: reduced ? "instant" : "smooth" });
+  }, [currentParagraphIndex, currentSentenceIndex]);
 
   useEffect(() => {
     if (currentParagraphIndex === null) return;
@@ -28,12 +40,9 @@ export default function ReaderView({ paragraphs, currentParagraphIndex, currentS
     }
   }, [currentParagraphIndex, start, end]);
   useEffect(() => {
-    if (!followSpeech || followPaused || currentParagraphIndex === null) return;
-    const target = document.getElementById(`paragraph-${currentParagraphIndex}`);
-    if (!target) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    target.scrollIntoView({ block: "center", behavior: reduced ? "instant" : "smooth" });
-  }, [currentParagraphIndex, start, followSpeech, followPaused]);
+    if (!followSpeech || followPaused) return;
+    scrollToCurrentSpeech();
+  }, [start, followSpeech, followPaused, scrollToCurrentSpeech]);
   useEffect(() => {
     if (readingIndex === 0) return;
     const frame = requestAnimationFrame(() => document.getElementById(`paragraph-${readingIndex}`)?.scrollIntoView({ block: "start", behavior: "instant" }));
@@ -81,7 +90,6 @@ export default function ReaderView({ paragraphs, currentParagraphIndex, currentS
     scrollIntentUntil.current = 0;
     callback.current(currentParagraphIndex);
     setFollowPaused(false);
-    document.getElementById(`paragraph-${currentParagraphIndex}`)?.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   }
 
   return <article className="reading-surface" onWheel={markUserScroll} onTouchMove={markUserScroll} style={{ maxWidth: `${maxWidth}px`, fontSize: `${fontSize}px`, lineHeight, textAlign, marginInline: "auto", ["--paragraph-space" as string]: `${paragraphSpacing}px`, ["--highlight-bg" as string]: colors[1], ["--highlight-border" as string]: colors[0] }} aria-label="Book text">
