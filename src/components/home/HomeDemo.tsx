@@ -13,7 +13,7 @@ const sampleLines = [
   "Keep the page close. Let the story move with you.",
 ];
 
-const rateOptions = [0.7, 0.85, 1, 1.15, 1.2, 1.3, 1.5, 1.75, 2];
+const rateOptions = [0.7, 0.85, 1, 1.1, 1.15, 1.2, 1.3, 1.5, 1.75, 2];
 type DemoStatus = "idle" | "playing" | "paused" | "finished" | "unsupported";
 
 type Props = {
